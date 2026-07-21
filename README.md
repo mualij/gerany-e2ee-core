@@ -1,5 +1,16 @@
 # gerany-e2ee-core — Secret space handshake wiring
 
+## 🅿️ PARKED (2026-07-21) — not the current shipping path
+
+Gerany's Private space **v1 now ships on stock vodozemac** — classical, audited
+E2EE with **no bespoke cryptography** and no fork (see `docs/secret-chat-plan.md`).
+This crate — the post-quantum **X3DH + X-Wing hybrid** handshake — is **kept,
+not deleted, and deliberately set aside** as the **future post-quantum suite**.
+It is revived only when there is (a) a concrete PQ implementation plan and (b)
+the independent cryptographic review it still requires. The fork
+(`vodozemac-0.10-hybrid-root.patch`) is parked alongside it. Nothing here is on
+the near-term shipping path; the `REVIEW_PASSED` gate stays `false`.
+
 ## ⚠️ UNREVIEWED CRYPTOGRAPHIC CODE — DO NOT SHIP
 
 This crate is the **exact code that needs external cryptographic review** before
