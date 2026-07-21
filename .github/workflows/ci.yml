@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build + run known-answer tests (default features — unreviewed, gate closed)
+        run: cargo test --verbose
+      - name: Verify the ship gate refuses unreviewed builds
+        # The `shipping` feature must NOT compile while src/gate.rs::REVIEW_PASSED
+        # is false. If this build ever succeeds, the review gate has been bypassed.
+        run: |
+          if cargo build --features shipping 2>/dev/null; then
+            echo "::error::crate built with --features shipping while REVIEW_PASSED is false — the review gate is bypassed" >&2
+            exit 1
+          fi
+          echo "OK: shipping feature correctly refused — the review gate is intact"

@@ -36,9 +36,10 @@ const HKDF_SALT: &[u8] = b"gerany.secret-space.v1.hkdf-salt";
 const HKDF_INFO: &[u8] = b"gerany.secret-space.v1.root-chain";
 const TRANSCRIPT_LABEL: &[u8] = b"gerany.secret-space.v1.transcript";
 const DEDUPE_LABEL: &[u8] = b"gerany.secret-space.v1.initial-msg-tag";
-// F prefix, X3DH convention (domain separation / curve tag). REVIEW: keep 32×0xFF?
-// (Review answer 3: void of purpose with separate Ed25519 signing keys, but
-// harmless — kept for X3DH convention. Frozen; wire-compatibility-critical.)
+// F prefix — legacy X3DH domain-separation prefix. In X3DH it separated the KDF
+// input from XEdDSA signatures over the same key; with our SEPARATE Ed25519
+// signing key that purpose is void, so it is NOT required for signature
+// separation here. Retained only for wire compatibility (frozen). REVIEW: keep 32×0xFF?
 const F_PREFIX: [u8; 32] = [0xFF; 32];
 
 /// The seed handed to the forked vodozemac session. Zeroized on drop.

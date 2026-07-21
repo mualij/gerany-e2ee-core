@@ -1,0 +1,12 @@
+# Dependency updates. The x-wing / ml-kem crates are pre-1.0 and unaudited —
+# any version bump must be re-reviewed before it could reach a shipping build
+# (which is itself gated by src/gate.rs::REVIEW_PASSED). Labels flag that.
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "crypto-review-needed"
