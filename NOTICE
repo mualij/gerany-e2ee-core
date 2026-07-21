@@ -1,0 +1,10 @@
+gerany-e2ee-core
+Copyright 2026 Gerany
+
+This product is dual-licensed under MIT OR Apache-2.0 (see LICENSE-MIT and
+LICENSE-APACHE).
+
+The vodozemac fork specified in src/vodozemac_seam.rs (not vendored in this
+repository) derives from vodozemac (https://github.com/matrix-org/vodozemac),
+Copyright The Matrix.org Foundation C.I.C., licensed under the Apache License,
+Version 2.0. Any vendored fork must retain that license and attribution.

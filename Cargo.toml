@@ -1,0 +1,32 @@
+[package]
+name = "gerany-e2ee-core"
+version = "0.0.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Hybrid post-quantum (X3DH + X-Wing) messaging handshake wiring for Gerany's Private space — UNREVIEWED, DO NOT SHIP. See README."
+repository = "https://github.com/mualij/gerany-e2ee-core" # TODO: set on publish
+keywords = ["cryptography", "e2ee", "post-quantum", "x-wing", "double-ratchet"]
+categories = ["cryptography"]
+# Guard: keep `publish = false` so `cargo publish` to crates.io is a deliberate,
+# separate decision — this crate must not reach crates.io while unreviewed.
+publish = false
+
+[features]
+# The app-facing (UniFFI) build must enable this. It does NOT compile until the
+# §12 review has passed and src/gate.rs::REVIEW_PASSED is flipped — see gate.rs.
+shipping = []
+
+[dependencies]
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+# zeroize is NOT in x-wing's default features — without it, DecapsulationKey's
+# drop-zeroize and ml-kem's internal zeroization compile out (found in review
+# follow-up pass, 2026-07-21).
+x-wing = { version = "0.1", features = ["getrandom", "zeroize"] }
+hkdf = "0.12"
+sha2 = "0.10"
+rand = "0.8"
+zeroize = "1"
+
+[dev-dependencies]
+hex = "0.4"
