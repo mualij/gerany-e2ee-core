@@ -8,9 +8,20 @@
 //! `(root_key, chain_key)` level. The audited ratchet, message keys,
 //! encrypt/decrypt, and pickling are untouched.
 //!
-//! This file documents the exact fork and the adapter that calls it. It does
-//! NOT compile against upstream vodozemac (the constructor doesn't exist yet);
-//! it is the specification the reviewer signs off alongside handshake.rs.
+//! This file documents the exact fork and the adapter that calls it.
+//!
+//! ── VERIFIED (2026-07-21, functional) ───────────────────────────────────────
+//! The fork below was BUILT against real vodozemac 0.10.0 and works end to end.
+//! The exact diff is captured in `vodozemac-0.10-hybrid-root.patch` (two methods,
+//! ~30 lines, no ratchet changes). A two-party test — Alice seeded outbound
+//! (`None`), Bob seeded inbound (`Some`, the F1 fix path), both from the SAME
+//! externally-derived `(root_key, chain_key)` — encrypts/decrypts in BOTH
+//! directions through vodozemac's PUBLIC API (the responder gets the initiator's
+//! ratchet key via the already-public `PreKeyMessage::message().ratchet_key()`,
+//! so NO extra accessor is needed). This confirms the F1-corrected inbound arm
+//! not only compiles but produces a working, interoperable ratchet.
+//! This is FUNCTIONAL verification only — it is NOT the §12 cryptographic
+//! soundness review, and `gate.rs::REVIEW_PASSED` stays `false`.
 //!
 //! ── The fork (patch to vodozemac) ──────────────────────────────────────────
 //!
@@ -33,8 +44,10 @@
 //!         root_key: Box<[u8; 32]>,
 //!         chain_key: Box<[u8; 32]>,
 //!         session_keys: SessionKeys,
-//!         // outbound: None; inbound: the initiator's ratchet key.
-//!         remote_ratchet_key: Option<RemoteRatchetKey>,
+//!         // outbound: None; inbound: the initiator's ratchet key. Takes the
+//!         // PUBLIC Curve25519PublicKey and converts to RemoteRatchetKey inside
+//!         // (RemoteRatchetKey is pub(crate), so the public API uses the pubkey).
+//!         remote_ratchet_key: Option<Curve25519PublicKey>,
 //!     ) -> Self {
 //!         match remote_ratchet_key {
 //!             // Inbound (responder), mirroring Session::new_remote: the root

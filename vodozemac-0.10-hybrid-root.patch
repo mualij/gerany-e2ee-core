@@ -1,0 +1,82 @@
+# gerany secret space — vodozemac 0.10.0 fork: add Session::from_hybrid_root
+# Seeds a Double Ratchet from an externally derived (root_key, chain_key).
+# Verified: compiles + a two-party encrypt/decrypt roundtrip passes (see
+# vodozemac_seam.rs). Apply with: patch -p1 < this-file  (from vodozemac src root)
+#
+--- src/olm/session/double_ratchet.rs	2006-07-24 04:21:28
++++ src/olm/session/double_ratchet.rs	2026-07-21 20:09:44
+@@ -91,6 +91,23 @@
+         Self { inner: ratchet.into() }
+     }
+ 
++    // FORK (gerany secret space): seed an active sending ratchet from an
++    // externally derived (root_key, chain_key) instead of vodozemac's internal
++    // 3DH expand(). Body is exactly `active()` minus `shared_secret.expand()`.
++    pub fn active_from_root_and_chain(root_key: Box<[u8; 32]>, chain_key: Box<[u8; 32]>) -> Self {
++        let root_key = RootKey::new(root_key);
++        let chain_key = ChainKey::new(chain_key);
++
++        let ratchet = ActiveDoubleRatchet {
++            parent_ratchet_key: None,
++            ratchet_count: RatchetCount::new(),
++            active_ratchet: Ratchet::new(root_key),
++            symmetric_key_ratchet: chain_key,
++        };
++
++        Self { inner: ratchet.into() }
++    }
++
+     #[cfg(feature = "libolm-compat")]
+     pub fn from_ratchet_and_chain_key(ratchet: Ratchet, chain_key: ChainKey) -> Self {
+         Self {
+--- src/olm/session/mod.rs	2006-07-24 04:21:28
++++ src/olm/session/mod.rs	2026-07-21 20:15:11
+@@ -230,6 +230,43 @@
+             sending_ratchet: local_ratchet,
+             receiving_chains: ratchet_store,
+             config,
++        }
++    }
++
++    /// Construct a [`Session`] from an externally derived hybrid (X3DH + X-Wing)
++    /// root secret instead of vodozemac's internal 3DH. `None` mirrors [`Session::new`]
++    /// (outbound); `Some` mirrors [`Session::new_remote`] (inbound), reproducing the
++    /// exact same state after `expand()`. FORK: gerany secret space.
++    pub fn from_hybrid_root(
++        config: SessionConfig,
++        root_key: Box<[u8; 32]>,
++        chain_key: Box<[u8; 32]>,
++        session_keys: SessionKeys,
++        remote_ratchet_key: Option<Curve25519PublicKey>,
++    ) -> Self {
++        match remote_ratchet_key {
++            // Inbound (responder), mirroring new_remote: the chain key becomes a
++            // ReceiverChain keyed by the initiator's ratchet key.
++            Some(remote_ratchet_key) => {
++                let remote_ratchet_key = RemoteRatchetKey::from(remote_ratchet_key);
++                let root_key = RemoteRootKey::new(root_key);
++                let remote_chain_key = RemoteChainKey::new(chain_key);
++
++                let local_ratchet =
++                    DoubleRatchet::inactive_from_prekey_data(root_key, remote_ratchet_key);
++                let remote_ratchet =
++                    ReceiverChain::new(remote_ratchet_key, remote_chain_key, RatchetCount::new());
++
++                let mut ratchet_store = ChainStore::new();
++                ratchet_store.push(remote_ratchet);
++
++                Self { session_keys, sending_ratchet: local_ratchet, receiving_chains: ratchet_store, config }
++            }
++            // Outbound (initiator), mirroring new.
++            None => {
++                let local_ratchet = DoubleRatchet::active_from_root_and_chain(root_key, chain_key);
++                Self { session_keys, sending_ratchet: local_ratchet, receiving_chains: Default::default(), config }
++            }
+         }
+     }
+ 
+@@ -840,3 +877,4 @@
+         assert_ne!(message.ciphertext, plaintext.as_bytes());
+     }
+ }
++
