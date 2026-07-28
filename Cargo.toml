@@ -24,7 +24,7 @@ ed25519-dalek = { version = "2", features = ["rand_core"] }
 # follow-up pass, 2026-07-21).
 x-wing = { version = "0.1", features = ["getrandom", "zeroize"] }
 hkdf = "0.12"
-sha2 = "0.10"
+sha2 = "0.11"
 rand = "0.8"
 zeroize = "1"
 
