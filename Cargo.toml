@@ -23,7 +23,7 @@ ed25519-dalek = { version = "2", features = ["rand_core"] }
 # drop-zeroize and ml-kem's internal zeroization compile out (found in review
 # follow-up pass, 2026-07-21).
 x-wing = { version = "0.1", features = ["getrandom", "zeroize"] }
-hkdf = "0.12"
+hkdf = "0.13"
 sha2 = "0.10"
 rand = "0.8"
 zeroize = "1"
